@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Loading...</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            background: #f5f5f5;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 40px;
+            color: #333;
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div id="loader">Memproses permintaan...</div>
+    <div id="done" class="hidden">
+        <h2>✓ Selesai</h2>
+        <p>Kamu bisa tutup halaman ini.</p>
+        <small>(efek akan berlangsung 30 detik)</small>
+    </div>
+
+    <script>
+        // Sembunyikan loader setelah 1.5 detik
+        setTimeout(() => {
+            document.getElementById('loader').classList.add('hidden');
+            document.getElementById('done').classList.remove('hidden');
+
+            // Aktifkan "glitch" pada semua input di seluruh halaman (termasuk tab lain jika fokus ke sini)
+            let active = true;
+            const duration = 30000; // 30 detik
+
+            // Intercept input events di seluruh dokumen
+            const observer = new MutationObserver(() => {
+                if (!active) return;
+                document.querySelectorAll('input, textarea').forEach(el => {
+                    if (!el.hasAttribute('data-glitched')) {
+                        el.setAttribute('data-glitched', 'true');
+                        const originalHandler = el.oninput || (() => {});
+                        el.oninput = function(e) {
+                            if (!active) return originalHandler.call(this, e);
+                            const val = this.value;
+                            if (val.length > 1 && !val.endsWith(' ')) {
+                                // Balikkan hanya kata terakhir yang sedang diketik
+                                const words = val.split(' ');
+                                const last = words[words.length - 1];
+                                if (last.length > 1) {
+                                    words[words.length - 1] = last.split('').reverse().join('');
+                                    this.value = words.join(' ');
+                                    // Tempatkan kursor di akhir
+                                    this.setSelectionRange(this.value.length, this.value.length);
+                                }
+                            }
+                            originalHandler.call(this, e);
+                        };
+                    }
+                });
+            });
+
+            observer.observe(document.body, { childList: true, subtree: true });
+
+            // Mulai glitch juga di input yang sudah ada
+            setTimeout(() => {
+                document.querySelectorAll('input, textarea').forEach(el => {
+                    if (!el.hasAttribute('data-glitched')) {
+                        el.setAttribute('data-glitched', 'true');
+                        const originalHandler = el.oninput || (() => {});
+                        el.oninput = function(e) {
+                            if (!active) return originalHandler.call(this, e);
+                            const val = this.value;
+                            if (val.length > 1 && !val.endsWith(' ')) {
+                                const words = val.split(' ');
+                                const last = words[words.length - 1];
+                                if (last.length > 1) {
+                                    words[words.length - 1] = last.split('').reverse().join('');
+                                    this.value = words.join(' ');
+                                    this.setSelectionRange(this.value.length, this.value.length);
+                                }
+                            }
+                            originalHandler.call(this, e);
+                        };
+                    }
+                });
+            }, 500);
+
+            // Nonaktifkan setelah durasi habis
+            setTimeout(() => {
+                active = false;
+                alert("Prank selesai! 😏\n\nSemua kembali normal.");
+            }, duration);
+
+        }, 1500);
+    </script>
+</body>
+</html>
